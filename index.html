@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Crystal UI</title>
+    <style>
+        :root {
+            --neon: #39ff14; /* Radioactive Green */
+            --neon-dim: rgba(57, 255, 20, 0.3);
+            --bg: #050805;
+            --m-x: 50%;
+            --m-y: 50%;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Monaco', monospace; }
+
+        body {
+            height: 100vh;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            perspective: 2000px;
+        }
+
+        /* Ambient Green Fog */
+        .fog {
+            position: absolute;
+            width: 100%; height: 100%;
+            background: 
+                radial-gradient(circle at var(--m-x) var(--m-y), var(--neon-dim), transparent 40%),
+                radial-gradient(circle at 20% 80%, #1a331a, transparent 50%);
+            z-index: 0;
+        }
+
+        /* The Crystal Shell */
+        .crystal-shell {
+            position: relative;
+            width: 380px;
+            padding: 2px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--neon), transparent, var(--neon));
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+            box-shadow: 0 0 50px rgba(0,0,0,1);
+        }
+
+        .crystal-inner {
+            background: rgba(0, 20, 0, 0.8);
+            backdrop-filter: blur(40px) saturate(300%);
+            -webkit-backdrop-filter: blur(40px);
+            border-radius: 18px;
+            padding: 50px 35px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Glowing Grid Overlay (Subtle Tech Touch) */
+        .crystal-inner::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(var(--neon-dim) 1px, transparent 1px), 
+                              linear-gradient(90deg, var(--neon-dim) 1px, transparent 1px);
+            background-size: 30px 30px;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        h1 {
+            color: var(--neon);
+            text-align: center;
+            font-size: 22px;
+            letter-spacing: 10px;
+            margin-bottom: 40px;
+            text-shadow: 0 0 15px var(--neon);
+            transform: translateZ(100px);
+        }
+
+        /* Neon Inputs */
+        .input-wrap {
+            position: relative;
+            margin-bottom: 25px;
+            transform: translateZ(60px);
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--neon-dim);
+            border-radius: 5px;
+            color: var(--neon);
+            outline: none;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        input:focus {
+            border-color: var(--neon);
+            box-shadow: 0 0 20px var(--neon-dim), inset 0 0 10px var(--neon-dim);
+        }
+
+        /* The "Melted" Glow Button */
+        .btn-neon {
+            width: 100%;
+            padding: 18px;
+            background: transparent;
+            border: 2px solid var(--neon);
+            color: var(--neon);
+            font-weight: 900;
+            cursor: pointer;
+            position: relative;
+            z-index: 1;
+            transition: 0.3s;
+            overflow: hidden;
+            transform: translateZ(120px);
+        }
+
+        .btn-neon::before {
+            content: "";
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: var(--neon);
+            transition: 0.4s;
+            z-index: -1;
+        }
+
+        .btn-neon:hover {
+            color: #000;
+            box-shadow: 0 0 40px var(--neon);
+        }
+
+        .btn-neon:hover::before {
+            left: 0;
+        }
+
+        /* Falling Matrix Dust */
+        .bit {
+            position: absolute;
+            color: var(--neon);
+            font-size: 10px;
+            pointer-events: none;
+            opacity: 0.5;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="fog"></div>
+
+    <div class="crystal-shell" id="card">
+        <div class="crystal-inner">
+            <h1>SYSTEM.BIO</h1>
+            <div class="input-wrap">
+                <input type="text" placeholder="User_ID">
+            </div>
+            <div class="input-wrap">
+                <input type="password" placeholder="Cipher_Key">
+            </div>
+            <button class="btn-neon">AUTHORIZE</button>
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const root = document.documentElement;
+
+        // Mouse Tracking
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX;
+            const y = e.clientY;
+
+            root.style.setProperty('--m-x', `${(x / window.innerWidth) * 100}%`);
+            root.style.setProperty('--m-y', `${(y / window.innerHeight) * 100}%`);
+
+            const rotateX = (window.innerHeight / 2 - y) / 20;
+            const rotateY = (x - window.innerWidth / 2) / 20;
+            card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        // Matrix Bit Generator
+        function spawnBit() {
+            const bit = document.createElement('div');
+            bit.className = 'bit';
+            bit.innerText = Math.random() > 0.5 ? '1' : '0';
+            bit.style.left = Math.random() * 100 + 'vw';
+            bit.style.top = '-20px';
+            bit.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            document.body.appendChild(bit);
+            setTimeout(() => bit.remove(), 5000);
+        }
+
+        setInterval(spawnBit, 100);
+    </script>
+</body>
+</html>
